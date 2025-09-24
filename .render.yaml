@@ -1,0 +1,23 @@
+services:
+  - type: postgres
+    name: ecom-db
+    plan: free
+
+  - type: web
+    name: ecom-backend
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --no-input"
+    startCommand: "gunicorn ecommerce-backend.wsgi:application"
+    
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ecom-db
+          property: connectionString
+      - key: WEB_CONCURRENCY
+        value: 4
+      - key: ALLOWED_HOSTS
+        value: "ecom-backend.onrender.com"
